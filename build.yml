@@ -1,0 +1,29 @@
+name: Build 32-bit BC2 SOCKS5 Hook DLL
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-x86-dll:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup 32-bit (x86) MSVC Compiler
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile bc2_socks5_hook.dll
+        run: |
+          cl /nologo /O2 /MT /LD bc2_socks5_hook.cpp /Fe:bc2_socks5_hook.dll ws2_32.lib
+
+      - name: Upload Compiled DLL Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bc2_socks5_hook-x86
+          path: bc2_socks5_hook.dll
